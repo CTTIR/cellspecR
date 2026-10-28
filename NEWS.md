@@ -1,8 +1,13 @@
-# cellspecR development
-
-* Signal policies can declare separate preferred and fallback finite domains, including negative finite measurements. Existing minimum-domain defaults and five-column policies remain unchanged. Extended seven-column policies preserve both domains through JSON and CSV.
-
 # cellspecR (development version)
+
+* Standardize the named v5 package logo across README, documentation pages
+  and available application headers, with matching light and dark artwork.
+
+* `cs_read_npy()` and `cs_read_npz()` read NumPy array files and archives in
+  base R (booleans, integers, floats, complex, fixed-width strings; C or
+  Fortran order); `cs_write_npy()` and `cs_write_npz()` write them without an
+  external zip program.
+* Signal policies can declare separate preferred and fallback finite domains, including negative finite measurements. Existing minimum-domain defaults and five-column policies remain unchanged. Extended seven-column policies preserve both domains through JSON and CSV.
 
 * Canonical TSV decimal conversion now preserves double precision on platforms
   where extended precision equals double precision, including macOS ARM.
@@ -19,6 +24,37 @@
   micrometres. Unrecognized centroid conventions are rejected. Crop, pyramid
   and anisotropic transforms must be handled explicitly before image integration.
   Raw shape measurements retain their pixel or radian units.
+
+* `cs_write(overwrite = TRUE)` now replaces only an empty directory or an
+  existing cellspec directory; any other directory is left untouched and an
+  error is raised.
+
+* Tiled QuPath done markers with `header_sha256` now verify header lines
+  longer than 1,024 bytes instead of reporting a missing header.
+
+* `cs_app()` now applies `max_upload_mb` as the Shiny upload limit while the
+  application runs and restores the previous limit when it stops; uploads
+  were previously capped at the 5 MB Shiny default.
+
+* The default `plot()` overview leaves out the area panel when the cells table
+  has no `area` column and the marker panel when there are no intensity
+  features, instead of failing.
+
+* `cs_as_anndata()` now defaults to `policy = NULL` and derives the policy
+  the same way as `cs_as_spe()`.
+
+* With `keep_other = TRUE`, unmapped numeric columns whose names clean to the
+  same identifier (for example "a b" and "a_b") are numbered
+  (`other:a_b`, `other:a_b_1`) instead of aborting the read.
+
+* `summary()` and its print method handle valid objects without images.
+
+* `cs_read_cellspec()` checks the row counts declared in `cellspec.json`
+  before reading and reports a missing or malformed `n_rows` as a
+  `cellspec_error_format`.
+
+* `cs_write()` no longer advances the session random number generator when
+  it names its staging and backup directories.
 
 # cellspecR 1.0.0
 
