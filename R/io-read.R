@@ -211,30 +211,19 @@
     result
   } else {
     types <- .cs_io_descriptors(payload, component, call = call)
-    gzip <- Sys.which("gzip")
+    plain <- NULL
+    on.exit(if (!is.null(plain)) unlink(plain), add = TRUE)
     result <- tryCatch({
-      if (.Platform$OS.type != "windows" && nzchar(gzip)) {
-        data.table::fread(
-          cmd = paste(shQuote(gzip), "-dc", shQuote(path)),
-          sep = "\t",
-          na.strings = "NA",
-          data.table = FALSE,
-          colClasses = "character",
-          encoding = "UTF-8",
-          showProgress = FALSE
-        )
-      } else {
-        utils::read.delim(
-          gzfile(path, open = "rt", encoding = "UTF-8"),
-          sep = "\t",
-          na.strings = "NA",
-          quote = "\"",
-          comment.char = "",
-          colClasses = "character",
-          check.names = FALSE,
-          stringsAsFactors = FALSE
-        )
-      }
+      plain <- .cs_gunzip_tempfile(path)
+      data.table::fread(
+        file = plain,
+        sep = "\t",
+        na.strings = "NA",
+        data.table = FALSE,
+        colClasses = "character",
+        encoding = "UTF-8",
+        showProgress = FALSE
+      )
     }, error = function(e) e)
     if (inherits(result, "error")) {
       .cs_abort(
@@ -278,11 +267,19 @@
 #' Read a canonical cellspec directory
 #'
 #' @description
-#' `r lifecycle::badge("experimental")`
-#'
 #' Reads the sidecar and cell table written by cs_write(), verifies the
 #' manifest and DONE marker by default, and returns a validated object.
 #' DONE is required even when verification is explicitly disabled.
+#'
+#' @section Compressed input:
+#' Tables written with `cs_write(format = "tsv.gz")` are decompressed in R
+#' and checked against their gzip trailer, also when `verify = FALSE`. A
+#' truncated or corrupt file, also one zero-filled back to its original
+#' size, raises an error of class `cellspec_error_format`. A BGZF file
+#' (written by `bgzip`) is checked block by block and must end with its
+#' end-of-file block. Other files made of several gzip members can be checked
+#' only in their last member; they are read with a warning of class
+#' `cellspec_warning_integrity`.
 #'
 #' @param dir A canonical cellspec directory.
 #' @param verify Whether to verify all manifest digests before reading data.

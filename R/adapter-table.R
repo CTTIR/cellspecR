@@ -188,6 +188,296 @@
   metadata[.cs_table_metadata_names]
 }
 
+# Decompresses a gzip file into a temporary file with R's own zlib support,
+# so that no external program is needed. gzfile() stops without a warning
+# where a truncated stream ends, so unless `verify` is FALSE the result is
+# checked against the gzip trailer. The caller removes the result.
+.cs_gunzip_tempfile <- function(path, verify = TRUE) {
+  plain <- tempfile("cellspec-gunzip-")
+  complete <- FALSE
+  on.exit(if (!complete) unlink(plain), add = TRUE)
+  size <- .cs_gunzip_copy(path, plain)
+  if (verify) {
+    .cs_gzip_verify(path, plain, size)
+  }
+  complete <- TRUE
+  plain
+}
+
+# Copies the decompressed bytes and returns their number. gzfile() warns
+# and stops early when a member fails its CRC-32 check.
+.cs_gunzip_copy <- function(path, plain) {
+  input <- gzfile(path, open = "rb")
+  on.exit(close(input), add = TRUE)
+  output <- file(plain, open = "wb")
+  on.exit(close(output), add = TRUE)
+  size <- 0
+  withCallingHandlers(
+    repeat {
+      chunk <- readBin(input, what = "raw", n = 1048576L)
+      if (length(chunk) == 0L) break
+      writeBin(chunk, output)
+      size <- size + length(chunk)
+    },
+    warning = function(cnd) {
+      .cs_gzip_abort("{conditionMessage(cnd)}")
+    }
+  )
+  size
+}
+
+.cs_gzip_abort <- function(problem, .envir = parent.frame()) {
+  .cs_abort(
+    paste("The gzip stream is truncated or corrupt:", problem),
+    class = "cellspec_error_format",
+    call = NULL,
+    .envir = .envir
+  )
+}
+
+.cs_gzip_magic <- as.raw(c(0x1f, 0x8b))
+
+# The 28-byte empty block that ends a BGZF file.
+.cs_bgzf_eof <- as.raw(c(
+  0x1f, 0x8b, 0x08, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff, 0x06, 0x00,
+  0x42, 0x43, 0x02, 0x00, 0x1b, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00,
+  0x00, 0x00, 0x00, 0x00
+))
+
+# Whether `bytes` end with an empty gzip member: the BGZF end-of-file block,
+# or a gzip header (with any optional fields, as gzip -N, pigz and 7-Zip
+# write them) followed by an empty final deflate block, fixed or stored, and
+# an all-zero trailer.
+.cs_gzip_empty_member <- function(bytes) {
+  if (identical(utils::tail(bytes, 28L), .cs_bgzf_eof)) {
+    return(TRUE)
+  }
+  n <- length(bytes)
+  for (body in list(as.raw(c(3L, 0L)), as.raw(c(1L, 0L, 0L, 0xff, 0xff)))) {
+    start <- n - 8L - length(body) + 1L
+    if (start < 11L || !identical(bytes[start:(n - 8L)], body)) next
+    for (p in rev(which(bytes[seq_len(start - 10L)] == .cs_gzip_magic[[1L]]))) {
+      if (identical(.cs_gzip_header_end(bytes, p), start)) {
+        return(TRUE)
+      }
+    }
+  }
+  FALSE
+}
+
+# Position just after the gzip member header that starts at `p` in `bytes`,
+# or NA when there is no complete header there.
+.cs_gzip_header_end <- function(bytes, p) {
+  n <- length(bytes)
+  if (p + 9L > n || !identical(bytes[p + 1:2], as.raw(c(0x8b, 8L)))) {
+    return(NA_integer_)
+  }
+  flags <- as.integer(bytes[[p + 3L]])
+  if (bitwAnd(flags, 0xe0) != 0L) {
+    return(NA_integer_)
+  }
+  at <- p + 10L
+  if (bitwAnd(flags, 4L) != 0L) {
+    # FEXTRA: a two-byte length, then the field.
+    if (at + 1L > n) {
+      return(NA_integer_)
+    }
+    at <- at + 2L + .cs_le_uint(bytes[at + 0:1])
+  }
+  for (bit in c(8L, 16L)) {
+    # FNAME and FCOMMENT end in a zero byte.
+    if (bitwAnd(flags, bit) != 0L) {
+      if (at > n) {
+        return(NA_integer_)
+      }
+      zero <- which(bytes[at:n] == as.raw(0L))[1L]
+      if (is.na(zero)) {
+        return(NA_integer_)
+      }
+      at <- at + zero
+    }
+  }
+  if (bitwAnd(flags, 2L) != 0L) {
+    # FHCRC
+    at <- at + 2L
+  }
+  as.integer(at)
+}
+
+# Unsigned little-endian integer, as a double.
+.cs_le_uint <- function(bytes) {
+  sum(as.numeric(bytes) * 256^(seq_along(bytes) - 1L))
+}
+
+# A CRC-32 as eight lowercase hex digits, from digest() or from the four
+# little-endian bytes of a gzip trailer.
+.cs_crc32_hex <- function(crc) {
+  if (is.raw(crc)) {
+    return(paste(rev(as.character(crc)), collapse = ""))
+  }
+  paste0(strrep("0", 8L - nchar(crc)), crc)
+}
+
+# CRC-32 of the last `n` of the `size` bytes of `file`, streamed by digest().
+# digest() takes an integer offset, so a tail further in is hashed from a
+# copy.
+.cs_crc32_tail <- function(file, size, n, max_skip = .Machine$integer.max) {
+  skip <- size - n
+  if (skip > max_skip) {
+    tail <- tempfile("cellspec-gunzip-tail-")
+    on.exit(unlink(tail), add = TRUE)
+    input <- file(file, open = "rb")
+    on.exit(close(input), add = TRUE)
+    seek(input, where = skip)
+    output <- file(tail, open = "wb")
+    repeat {
+      chunk <- readBin(input, what = "raw", n = 1048576L)
+      if (length(chunk) == 0L) break
+      writeBin(chunk, output)
+    }
+    close(output)
+    file <- tail
+    skip <- 0
+  }
+  .cs_crc32_hex(digest::digest(file, algo = "crc32", serialize = FALSE,
+                               file = TRUE, skip = skip))
+}
+
+# Checks the decompressed bytes against the trailer that ends the input: the
+# CRC-32 and the length (modulo 2^32) of its last member. For a
+# single-member stream, as written by gzip, gzfile() and data.table::fwrite(),
+# that covers all data. BGZF files are checked block by block. Other
+# multi-member streams are accepted when their last member is complete, with
+# a warning, because a stream cut between two members looks whole. An
+# all-zero trailer is accepted only as part of an empty last member: a file
+# cut short and zero-filled back to its size would otherwise pass as one.
+.cs_gzip_verify <- function(path, plain, size) {
+  n <- file.size(path)
+  con <- file(path, open = "rb")
+  on.exit(close(con), add = TRUE)
+  if (!identical(readBin(con, what = "raw", n = 2L), .cs_gzip_magic)) {
+    # Not gzip data; gzfile() has read the file as it is.
+    return(invisible(NULL))
+  }
+  if (n < 18) {
+    .cs_gzip_abort("the file ends inside the first gzip member.")
+  }
+  if (isTRUE(.cs_bgzf_verify(path, plain, size))) {
+    return(invisible(NULL))
+  }
+  seek(con, where = n - 8)
+  trailer <- readBin(con, what = "raw", n = 8L)
+  if (all(trailer == as.raw(0L))) {
+    # Room for an empty member with a stored file name or comment.
+    tail_bytes <- min(n, 4096)
+    seek(con, where = n - tail_bytes)
+    if (!.cs_gzip_empty_member(readBin(con, what = "raw", n = tail_bytes))) {
+      .cs_gzip_abort("the file ends in zero bytes instead of a gzip trailer.")
+    }
+  }
+  crc <- .cs_crc32_hex(trailer[1:4])
+  isize <- .cs_le_uint(trailer[5:8])
+  candidates <- if (isize > size) numeric() else rev(seq(isize, size, by = 2^32))
+  for (last in candidates) {
+    if (identical(.cs_crc32_tail(plain, size, last), crc)) {
+      if (last < size) {
+        .cs_warn(
+          c(
+            "Could not fully verify {.path {basename(path)}}.",
+            "i" = "It holds several gzip members; only the last one could be checked, so a file cut between two members would go unnoticed."
+          ),
+          class = "cellspec_warning_integrity"
+        )
+      }
+      return(invisible(NULL))
+    }
+  }
+  .cs_gzip_abort(
+    "the data do not match the CRC-32 and length in its trailer."
+  )
+}
+
+# Checks every block of a BGZF file (as written by bgzip): its "BC" extra
+# subfield gives the block size, so each block's CRC-32 and length can be
+# compared with its slice of the decompressed data, and the file must end
+# with the empty end-of-file block. Returns FALSE when the first block is
+# not BGZF, so that the caller falls back to the trailer check.
+.cs_bgzf_verify <- function(path, plain, size) {
+  input <- file(path, open = "rb")
+  on.exit(close(input), add = TRUE)
+  output <- file(plain, open = "rb")
+  on.exit(close(output), add = TRUE)
+  total <- 0
+  block <- 0L
+  eof <- FALSE
+  repeat {
+    header <- readBin(input, what = "raw", n = 12L)
+    if (length(header) == 0L) break
+    block <- block + 1L
+    if (length(header) < 12L) {
+      .cs_gzip_abort("the file ends inside the header of BGZF block {block}.")
+    }
+    if (!identical(header[1:3], c(.cs_gzip_magic, as.raw(8L))) ||
+        bitwAnd(as.integer(header[[4L]]), 4L) == 0L) {
+      return(.cs_bgzf_other_block(block))
+    }
+    xlen <- .cs_le_uint(header[11:12])
+    extra <- readBin(input, what = "raw", n = xlen)
+    if (length(extra) < xlen) {
+      .cs_gzip_abort("the file ends inside the header of BGZF block {block}.")
+    }
+    bsize <- NULL
+    at <- 1L
+    while (at + 3L <= xlen) {
+      field_length <- .cs_le_uint(extra[at + 2:3])
+      if (identical(extra[at + 0:1], charToRaw("BC")) && field_length == 2 &&
+          at + 5L <= xlen) {
+        bsize <- .cs_le_uint(extra[at + 4:5])
+      }
+      at <- at + 4L + field_length
+    }
+    if (is.null(bsize)) {
+      return(.cs_bgzf_other_block(block))
+    }
+    rest <- bsize + 1 - 12 - xlen
+    if (rest < 8) {
+      .cs_gzip_abort("BGZF block {block} declares an impossible size.")
+    }
+    body <- readBin(input, what = "raw", n = rest)
+    if (length(body) < rest) {
+      .cs_gzip_abort("the file ends inside BGZF block {block}.")
+    }
+    trailer <- body[rest - 7:0]
+    isize <- .cs_le_uint(trailer[5:8])
+    data <- if (isize > 65536) raw() else readBin(output, what = "raw", n = isize)
+    if (length(data) != isize ||
+        !identical(
+          .cs_crc32_hex(digest::digest(data, algo = "crc32", serialize = FALSE)),
+          .cs_crc32_hex(trailer[1:4])
+        )) {
+      .cs_gzip_abort("BGZF block {block} does not match its CRC-32 and length.")
+    }
+    total <- total + isize
+    eof <- identical(c(header, extra, body), .cs_bgzf_eof)
+  }
+  if (!eof) {
+    .cs_gzip_abort("the BGZF end-of-file block is missing.")
+  }
+  if (total != size) {
+    .cs_gzip_abort("the BGZF blocks do not add up to the decompressed data.")
+  }
+  TRUE
+}
+
+# A file that does not start with a BGZF block is not BGZF; anything else
+# after BGZF blocks, such as a zero-filled tail, is damage.
+.cs_bgzf_other_block <- function(block) {
+  if (block == 1L) {
+    return(FALSE)
+  }
+  .cs_gzip_abort("block {block} follows BGZF blocks but is not one.")
+}
+
 .cs_table_read <- function(path, n_max = NULL, call = rlang::caller_env()) {
   compressed <- grepl("\\.gz$", path, ignore.case = TRUE)
   args <- list(
@@ -199,26 +489,14 @@
     na.strings = c("", "NA")
   )
   if (!is.null(n_max)) args$nrows <- as.integer(n_max)
-  if (compressed && .Platform$OS.type != "windows") {
-    args$cmd <- paste("gzip -dc --", shQuote(path))
-  } else if (!compressed) {
-    args$file <- path
-  }
-  result <- tryCatch(
-    if (compressed && .Platform$OS.type == "windows") {
-      utils::read.delim(
-        gzfile(path, open = "rt", encoding = "UTF-8"),
-        header = TRUE,
-        check.names = FALSE,
-        nrows = if (is.null(n_max)) -1L else as.integer(n_max),
-        na.strings = c("", "NA"),
-        stringsAsFactors = FALSE
-      )
-    } else {
-      suppressWarnings(do.call(data.table::fread, args))
-    },
-    error = function(error) error
-  )
+  plain <- NULL
+  on.exit(if (!is.null(plain)) unlink(plain), add = TRUE)
+  result <- tryCatch({
+    # A partial read only peeks at the columns; it is not verified.
+    if (compressed) plain <- .cs_gunzip_tempfile(path, verify = is.null(n_max))
+    args$file <- if (compressed) plain else path
+    suppressWarnings(do.call(data.table::fread, args))
+  }, error = function(error) error)
   if (inherits(result, "error")) {
     .cs_table_abort(
       c(
@@ -314,8 +592,6 @@
 #' List the available cellspec readers
 #'
 #' @description
-#' `r lifecycle::badge("experimental")`
-#'
 #' Lists the adapters implemented by this build of cellspecR. The generic
 #' table adapter accepts delimited files when the source columns are mapped
 #' explicitly with [cs_column_map()].
@@ -340,7 +616,7 @@ cs_formats <- function() {
     qupath = c("QuPath colon-delimited measurement export", "QuPath 0.6.0 and 0.7.0"),
     qupath_tiled = c("Tiled QuPath tables with centroid ownership", "QuPath 0.7.0"),
     mcquant = c("MCMICRO MCQuant measurement export", "MCMICRO/MCQuant"),
-    segmantr = c("segmantR feature table", "segmantR 0.5"),
+    segmantr = c("segmantR feature table", "segmantR 0.2.0"),
     inform = c("inForm cell segmentation data", "inForm/phenoptr")
   )
   for (format in names(optional)) {
@@ -359,8 +635,6 @@ cs_formats <- function() {
 #' Detect the generic table format
 #'
 #' @description
-#' `r lifecycle::badge("experimental")`
-#'
 #' Reads only the header and at most `n_max` data rows. A generic table is
 #' deliberately returned as a low-confidence candidate because its biological
 #' meaning cannot be inferred safely without an explicit column map.
@@ -434,8 +708,6 @@ cs_detect_format <- function(path, n_max = 50L) {
 #' Validate a table column map
 #'
 #' @description
-#' `r lifecycle::badge("experimental")`
-#'
 #' Creates a validated description of how a generic delimited table maps to
 #' the cellspec columns. Source names are checked for shape here and checked
 #' against the input table by [cs_read()].
@@ -450,6 +722,8 @@ cs_detect_format <- function(path, n_max = 50L) {
 #'   pixels.
 #' @param measurements Optional data frame with `source_name`, `kind`,
 #'   `marker`, `compartment`, `statistic` and `unit` metadata columns.
+#'   Measurements of kind `other` get `other:` identifiers as described for
+#'   `keep_other` in [cs_read()].
 #' @return An object of class `cs_column_map`, a named list with the mapped
 #'   source names, coordinate unit and validated measurement metadata.
 #' @family adapters
@@ -515,8 +789,6 @@ cs_column_map <- function(cell_id, x, y, image_id = NULL, sample_id = NULL,
 #' Read a delimited table into a cellspec object
 #'
 #' @description
-#' `r lifecycle::badge("experimental")`
-#'
 #' Reads a delimited cell table using a format-specific adapter or an explicit
 #' [cs_column_map()]. See [cs_formats()] for supported formats.
 #'
@@ -527,6 +799,16 @@ cs_column_map <- function(cell_id, x, y, image_id = NULL, sample_id = NULL,
 #' downsampled inputs require an explicit external frame transform before
 #' combining with a full-resolution image. This adapter assumes square pixels.
 #' Shape measurements retain source units in the feature dictionary.
+#'
+#' @section Compressed input:
+#' Input files whose names end in `.gz` are decompressed in R and checked
+#' against their gzip trailer before they are parsed, for every format. A
+#' truncated or corrupt file, also one zero-filled back to its original
+#' size, raises an error of class `cellspec_error_format`. A BGZF file
+#' (written by `bgzip`) is checked block by block and must end with its
+#' end-of-file block. Other files made of several gzip members, such as
+#' concatenated `.gz` files, can be checked only in their last member; they
+#' are read with a warning of class `cellspec_warning_integrity`.
 #'
 #' @param path One delimited table file.
 #' @param format Reader format. Use `"table"` for this adapter or `"auto"`
@@ -546,9 +828,16 @@ cs_column_map <- function(cell_id, x, y, image_id = NULL, sample_id = NULL,
 #' @param verify_done Whether tiled readers should verify optional `.done.tsv`
 #'   metadata against each source file.
 #' @param keep_other Whether unmapped numeric columns become `other`
-#'   measurements and other unmapped columns are retained in `cells`. Column
-#'   names that clean to the same `other:` identifier are numbered
-#'   (`other:a_b`, `other:a_b_1`).
+#'   measurements and other unmapped columns are retained in `cells`. Every
+#'   `other` feature, whether kept here or mapped with `kind = "other"` in
+#'   `column_map` (also when `keep_other = FALSE`), is identified as `other:`
+#'   followed by its source name in lower case, with each run of characters
+#'   other than `a-z` and `0-9` replaced by `_` and leading or trailing `_`
+#'   removed (`value` if nothing is left). Identifiers that clash are made
+#'   unique by [make.unique()] with `sep = "_"`, mapped measurements first in
+#'   the order given, then unmapped columns in table order; a suffix that is
+#'   already taken is skipped, so columns `a b`, `a_b` and `a_b_1` become
+#'   `other:a_b`, `other:a_b_2` and `other:a_b_1`.
 #' @param keep_paths Whether the full input path may be recorded in
 #'   provenance.
 #' @param quiet Reserved for consistency with future readers; suppresses the

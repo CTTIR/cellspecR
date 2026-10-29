@@ -325,6 +325,7 @@ test_that("integrity manifest validation catches unsafe, duplicate and extra ent
   expect_error(cellspecR:::.cs_manifest_entries(path),
                class = "cellspec_error_integrity")
 
+  unlink(manifest)
   cs_write(min_object(), path, overwrite = TRUE)
   writeLines("extra", file.path(path, "extra.txt"))
   report <- cs_verify(path)
@@ -511,7 +512,7 @@ test_that("QuPath helper aliases and detector failure modes are covered", {
   data.table::fwrite(data.frame(id = "a", x = 1, y = 2), path)
   expect_null(cellspecR:::.cs_qupath_detect(path))
   expect_error(
-    cellspecR:::.cs_qupath_map(c("Cell ID", "Centroid X um"), pixel_size = NULL),
+    cellspecR:::.cs_qupath_map(c("Cell ID", "Centroid X um")),
     class = "cellspec_error"
   )
   expect_error(

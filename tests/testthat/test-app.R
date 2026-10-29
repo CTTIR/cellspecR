@@ -16,12 +16,24 @@ test_that("the app UI exposes the reader workflow", {
   expect_true(grepl("download_dictionary", paste(capture.output(ui), collapse = " ")))
 })
 
+test_that("printing the app UI leaves the user cache directory empty", {
+  # bslib compiled the page theme into the user's sass cache during the tests.
+  skip_if_not_installed("shiny")
+  skip_if_not_installed("bslib")
+  cache <- withr::local_tempdir(pattern = "user-cache-")
+  withr::local_envvar(R_USER_CACHE_DIR = cache)
+  ui <- cellspecR:::.cs_app_ui(allow_local_paths = TRUE)
+  expect_match(paste(capture.output(ui), collapse = " "), "f_export")
+  expect_length(list.files(cache, recursive = TRUE, all.files = TRUE, include.dirs = TRUE), 0L)
+})
+
 test_that("the app About panel reports release metadata", {
   skip_if_not_installed("shiny")
   about <- cellspecR:::.cs_app_about()
   rendered <- paste(capture.output(about), collapse = " ")
   expect_match(rendered, "About cellspecR")
-  expect_match(rendered, "Version\\s+1\\.0\\.0")
+  version <- gsub(".", "\\.", as.character(utils::packageVersion("cellspecR")), fixed = TRUE)
+  expect_match(rendered, paste0("Version\\s+", version, "\\s"))
   expect_match(rendered, "Specification\\s+1\\.0\\.0")
 })
 

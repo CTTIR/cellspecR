@@ -15,12 +15,22 @@ cs_read_cellspec(dir, verify = TRUE)
 A validated cellspec object.
 }
 \description{
-\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
-
 Reads the sidecar and cell table written by cs_write(), verifies the
 manifest and DONE marker by default, and returns a validated object.
 DONE is required even when verification is explicitly disabled.
 }
+\section{Compressed input}{
+
+Tables written with \code{cs_write(format = "tsv.gz")} are decompressed in R
+and checked against their gzip trailer, also when \code{verify = FALSE}. A
+truncated or corrupt file, also one zero-filled back to its original
+size, raises an error of class \code{cellspec_error_format}. A BGZF file
+(written by \code{bgzip}) is checked block by block and must end with its
+end-of-file block. Other files made of several gzip members can be checked
+only in their last member; they are read with a warning of class
+\code{cellspec_warning_integrity}.
+}
+
 \examples{
 path <- tempfile("cellspec-")
 cs_write(cs_example(), path)

@@ -46,9 +46,16 @@ micrometres.}
 metadata against each source file.}
 
 \item{keep_other}{Whether unmapped numeric columns become \code{other}
-measurements and other unmapped columns are retained in \code{cells}. Column
-names that clean to the same \verb{other:} identifier are numbered
-(\code{other:a_b}, \code{other:a_b_1}).}
+measurements and other unmapped columns are retained in \code{cells}. Every
+\code{other} feature, whether kept here or mapped with \code{kind = "other"} in
+\code{column_map} (also when \code{keep_other = FALSE}), is identified as \verb{other:}
+followed by its source name in lower case, with each run of characters
+other than \code{a-z} and \code{0-9} replaced by \verb{_} and leading or trailing \verb{_}
+removed (\code{value} if nothing is left). Identifiers that clash are made
+unique by \code{\link[=make.unique]{make.unique()}} with \code{sep = "_"}, mapped measurements first in
+the order given, then unmapped columns in table order; a suffix that is
+already taken is skipped, so columns \verb{a b}, \code{a_b} and \code{a_b_1} become
+\code{other:a_b}, \code{other:a_b_2} and \code{other:a_b_1}.}
 
 \item{keep_paths}{Whether the full input path may be recorded in
 provenance.}
@@ -60,8 +67,6 @@ informational warning about dropped columns when \code{keep_other = FALSE}.}
 A validated \code{cellspec} object.
 }
 \description{
-\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
-
 Reads a delimited cell table using a format-specific adapter or an explicit
 \code{\link[=cs_column_map]{cs_column_map()}}. See \code{\link[=cs_formats]{cs_formats()}} for supported formats.
 
@@ -73,6 +78,18 @@ downsampled inputs require an explicit external frame transform before
 combining with a full-resolution image. This adapter assumes square pixels.
 Shape measurements retain source units in the feature dictionary.
 }
+\section{Compressed input}{
+
+Input files whose names end in \code{.gz} are decompressed in R and checked
+against their gzip trailer before they are parsed, for every format. A
+truncated or corrupt file, also one zero-filled back to its original
+size, raises an error of class \code{cellspec_error_format}. A BGZF file
+(written by \code{bgzip}) is checked block by block and must end with its
+end-of-file block. Other files made of several gzip members, such as
+concatenated \code{.gz} files, can be checked only in their last member; they
+are read with a warning of class \code{cellspec_warning_integrity}.
+}
+
 \examples{
 path <- tempfile(fileext = ".csv")
 utils::write.csv(data.frame(id = c("c1", "c2"), x = 1:2, y = 3:4),
