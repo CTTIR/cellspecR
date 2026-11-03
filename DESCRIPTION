@@ -25,6 +25,7 @@ Imports:
     cli,
     data.table (>= 1.17.0),
     digest,
+    fs,
     jsonlite,
     nanoparquet,
     rlang,
