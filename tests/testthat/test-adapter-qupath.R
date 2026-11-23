@@ -123,9 +123,108 @@ test_that("QuPath marker maps are applied without losing source names", {
 
   x <- cellspecR:::cs_read(path, format = "qupath", marker_map = map)
   expect_true("nucleus:CD3:mean" %in% colnames(x$measurements))
-  expect_identical(x$dictionary$marker_source, c(NA_character_, NA_character_))
+  # The marker name before mapping is kept for the renamed marker only.
+  expect_identical(x$dictionary$marker_source, c(NA_character_, "CD3e"))
   expect_identical(x$dictionary$source_name[[2L]], "Nucleus: CD3e: Mean")
   expect_identical(x$dictionary$marker[[2L]], "CD3")
+  expect_identical(x$channels$marker, c("DAPI", "CD3"))
+  expect_identical(x$channels$channel_name, c("DAPI", "CD3e"))
+  expect_identical(
+    names(x$dictionary),
+    names(cellspecR:::cs_read(path, format = "qupath")$dictionary)
+  )
+
+  unmapped <- cellspecR:::cs_read(path, format = "qupath")
+  expect_identical(unmapped$dictionary$marker_source, c(NA_character_, NA_character_))
+  expect_identical(unmapped$channels$channel_name, unmapped$channels$marker)
+
+  # The provenance survives storage.
+  dir <- tempfile("cellspec-")
+  on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+  cellspecR::cs_write(x, dir)
+  stored <- cellspecR::cs_read_cellspec(dir)
+  expect_identical(stored$dictionary, x$dictionary)
+  expect_identical(stored$channels, x$channels)
+})
+
+test_that("marker map entries that rename nothing leave no marker source", {
+  path <- tempfile(fileext = ".csv")
+  on.exit(unlink(path), add = TRUE)
+  qupath_fixture(path)
+  plain <- cellspecR:::cs_read(path, format = "qupath")
+
+  identity <- cellspecR:::cs_read(
+    path, format = "qupath",
+    marker_map = cellspecR::cs_marker_map(c("CD3e", "DAPI"), c("CD3e", "DAPI"))
+  )
+  expect_identical(identity$dictionary, plain$dictionary)
+  expect_identical(identity$channels, plain$channels)
+
+  mixed <- cellspecR:::cs_read(
+    path, format = "qupath",
+    marker_map = cellspecR::cs_marker_map(c("CD3e", "DAPI"), c("CD3", "DAPI"))
+  )
+  expect_identical(mixed$dictionary$marker, c("DAPI", "CD3"))
+  expect_identical(mixed$dictionary$marker_source, c(NA_character_, "CD3e"))
+  expect_identical(mixed$channels$channel_name, c("DAPI", "CD3e"))
+
+  # An identity map does not make two reads of the same export incompatible.
+  first <- cellspecR:::cs_read(
+    path, format = "qupath", image_id = "A",
+    marker_map = cellspecR::cs_marker_map(c("CD3e", "DAPI"), c("CD3e", "DAPI"))
+  )
+  second <- cellspecR:::cs_read(path, format = "qupath", image_id = "B")
+  expect_identical(nrow(cellspecR::cs_bind(first, second)$cells), 4L)
+})
+
+test_that("column maps accept and check an optional marker_source column", {
+  measurements <- data.frame(
+    source_name = c("CD3e Mean", "Area"), kind = c("intensity", "shape"),
+    marker = c("CD3", NA), compartment = "cell",
+    statistic = c("mean", "area"), unit = c("a.u.", "um2"),
+    marker_source = c("CD3e", NA), stringsAsFactors = FALSE
+  )
+  map <- cellspecR::cs_column_map("id", "x", "y", measurements = measurements)
+  expect_identical(map$measurements$marker_source, c("CD3e", NA_character_))
+
+  path <- tempfile(fileext = ".csv")
+  on.exit(unlink(path), add = TRUE)
+  utils::write.csv(
+    data.frame(id = c("a", "b"), x = 1:2, y = 3:4, `CD3e Mean` = c(5, 6),
+               Area = c(20, 30), extra = c(0.1, 0.2), check.names = FALSE),
+    path, row.names = FALSE
+  )
+  x <- cellspecR::cs_read(path, format = "table", column_map = map)
+  expect_identical(
+    x$dictionary$marker_source,
+    c("CD3e", NA_character_, NA_character_)
+  )
+  expect_identical(x$channels$channel_name, "CD3e")
+  expect_identical(x$channels$marker, "CD3")
+
+  unset <- measurements
+  unset$marker_source <- NA
+  expect_identical(
+    cellspecR::cs_column_map("id", "x", "y", measurements = unset)$measurements$marker_source,
+    c(NA_character_, NA_character_)
+  )
+
+  bad <- measurements
+  bad$marker_source <- c("CD3e", "Area")
+  expect_error(
+    cellspecR::cs_column_map("id", "x", "y", measurements = bad),
+    class = "cellspec_error_format"
+  )
+  bad$marker_source <- c("", NA)
+  expect_error(
+    cellspecR::cs_column_map("id", "x", "y", measurements = bad),
+    class = "cellspec_error_format"
+  )
+  bad$marker_source <- c(1, NA)
+  expect_error(
+    cellspecR::cs_column_map("id", "x", "y", measurements = bad),
+    class = "cellspec_error_format"
+  )
 })
 
 test_that("QuPath pixel coordinates require and use calibration", {
@@ -159,5 +258,43 @@ test_that("QuPath reader refuses missing identifiers and missing coordinate unit
   expect_error(
     cellspecR:::cs_read(missing_units, format = "qupath"),
     class = "cellspec_error_units"
+  )
+})
+
+test_that("automatic detection selects a complete QuPath export", {
+  path <- system.file("extdata", "qupath-0.7.0-instanseg.tsv", package = "cellspecR")
+  detected <- cellspecR::cs_detect_format(path)
+  # The weights 0.05 + 0.25 + 0.35 + 0.25 add up to 0.8999999999999999 in
+  # floating point; the score must still reach the decisive 0.9.
+  expect_identical(detected$score[detected$format == "qupath"], 0.9)
+  x <- cellspecR::cs_read(path)
+  expect_identical(x$provenance$reader$adapter, "qupath")
+  expect_identical(
+    cellspecR::cs_cells(x),
+    cellspecR::cs_cells(cellspecR::cs_read(path, format = "qupath"))
+  )
+
+  pixels <- tempfile(fileext = ".csv")
+  on.exit(unlink(pixels), add = TRUE)
+  qupath_fixture(pixels, units = "px")
+  expect_identical(
+    cellspecR::cs_read(pixels, pixel_size = 0.5)$provenance$reader$adapter,
+    "qupath"
+  )
+})
+
+test_that("automatic detection stays ambiguous for incomplete QuPath evidence", {
+  path <- tempfile(fileext = ".csv")
+  on.exit(unlink(path), add = TRUE)
+  utils::write.csv(
+    data.frame(`Cell ID` = c("a", "b"), `Centroid X um` = 1:2,
+               `Centroid Y um` = 3:4, check.names = FALSE),
+    path, row.names = FALSE
+  )
+  detected <- cellspecR::cs_detect_format(path)
+  expect_identical(detected$score[detected$format == "qupath"], 0.65)
+  expect_error(
+    cellspecR::cs_read(path),
+    class = "cellspec_error_ambiguous_format"
   )
 })

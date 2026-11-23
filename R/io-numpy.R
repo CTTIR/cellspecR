@@ -33,12 +33,21 @@
 #' @return `cs_read_npy()` returns a vector for one-dimensional arrays, a
 #'   matrix or array with the same shape otherwise, and a length-one vector
 #'   for zero-dimensional arrays. `cs_read_npz()` returns a named list of
-#'   these, in archive order. The writers return `path` invisibly.
+#'   these, in archive order (or in the order of `arrays`). The writers
+#'   return `path` invisibly.
+#'
+#'   Errors carry the class `cellspec_error` and one of
+#'   `cellspec_error_argument` (unusable `path`, `arrays` or `x`),
+#'   `cellspec_error_io` (a missing input file, or a destination whose
+#'   directory does not exist) and `cellspec_error_format` (a file that is
+#'   not a supported array or archive).
 #'
 #' @details
 #' Arrays keep their logical shape: element `[i, j]` in R is element
 #' `[i - 1, j - 1]` in NumPy, whatever the storage order. Trailing NUL
-#' characters of fixed-width strings are dropped, as NumPy does.
+#' characters of fixed-width strings are dropped, as NumPy does; a string
+#' with a NUL character before its end cannot be represented in R and is an
+#' error.
 #'
 #' `cs_write_npz()` stores the members uncompressed (as `numpy.savez()`
 #' does) and needs no external `zip` program. Character data are written as
@@ -117,7 +126,7 @@ cs_read_npz <- function(path, arrays = NULL) {
 #' @rdname cs_read_npy
 #' @export
 cs_write_npy <- function(x, path) {
-  .cs_check_path_arg(path)
+  .cs_check_destination(path)
   bytes <- .cs_npy_bytes(x)
   con <- file(path, open = "wb")
   on.exit(close(con), add = TRUE)
@@ -128,7 +137,7 @@ cs_write_npy <- function(x, path) {
 #' @rdname cs_read_npy
 #' @export
 cs_write_npz <- function(x, path) {
-  .cs_check_path_arg(path)
+  .cs_check_destination(path)
   if (!is.list(x) || is.data.frame(x) || !length(x) || is.null(names(x)) ||
     anyNA(names(x)) || !all(nzchar(names(x))) || anyDuplicated(names(x))) {
     .cs_abort(
@@ -151,6 +160,29 @@ cs_write_npz <- function(x, path) {
   if (!file.exists(path) || dir.exists(path)) {
     .cs_abort("File {.file {path}} does not exist.", class = "cellspec_error_io", call = call)
   }
+}
+
+# A file can be written at `path`: its directory exists and `path` itself is
+# not a directory. Checked before any byte is produced, so a mistyped folder
+# is reported as a classed error instead of a connection failure.
+.cs_check_destination <- function(path, call = rlang::caller_env()) {
+  .cs_check_path_arg(path, call = call)
+  if (dir.exists(path)) {
+    .cs_abort(
+      "{.arg path} must name a file, but {.file {path}} is a directory.",
+      class = "cellspec_error_io", call = call
+    )
+  }
+  if (!dir.exists(dirname(path))) {
+    .cs_abort(
+      c(
+        "Cannot write {.file {path}}.",
+        "x" = "The directory {.file {dirname(path)}} does not exist."
+      ),
+      class = "cellspec_error_io", call = call
+    )
+  }
+  invisible(path)
 }
 
 .cs_check_path_arg <- function(path, call = rlang::caller_env()) {
@@ -270,9 +302,9 @@ cs_write_npz <- function(x, path) {
     u = .cs_npy_int(data, type, n, signed = FALSE, bad),
     f = readBin(data, "double", n = n, size = type$width, endian = type$endian),
     c = readBin(data, "complex", n = n, size = 16L, endian = type$endian),
-    U = .cs_npy_unicode(data, type, n),
+    U = .cs_npy_unicode(data, type, n, bad),
     S = ,
-    a = .cs_npy_bytes_strings(data, type$width, n)
+    a = .cs_npy_bytes_strings(data, type$width, n, bad)
   )
 }
 
@@ -309,7 +341,17 @@ cs_write_npz <- function(x, path) {
   high * 2^32 + low
 }
 
-.cs_npy_unicode <- function(data, type, n) {
+# R strings cannot hold a NUL character, so a string with one before its last
+# character is refused instead of being cut short.
+.cs_npy_check_nul <- function(nonzero, lengths, bad) {
+  # Without an embedded NUL, every position up to the last character is set.
+  if (any(colSums(nonzero) != lengths)) {
+    bad("Strings with embedded NUL characters are not supported.")
+  }
+  invisible(NULL)
+}
+
+.cs_npy_unicode <- function(data, type, n, bad) {
   w <- type$width
   if (w == 0L) {
     return(rep("", n))
@@ -322,6 +364,7 @@ cs_write_npz <- function(x, path) {
   }
   cp <- matrix(cp, nrow = w)
   lengths <- .cs_trimmed_lengths(cp != 0)
+  .cs_npy_check_nul(cp != 0, lengths, bad)
   if (all(cp < 128)) {
     bytes <- matrix(as.raw(cp), nrow = w)
     out <- vapply(seq_len(n), function(i) rawToChar(bytes[seq_len(lengths[[i]]), i]), character(1))
@@ -332,12 +375,13 @@ cs_write_npz <- function(x, path) {
   out
 }
 
-.cs_npy_bytes_strings <- function(data, width, n) {
+.cs_npy_bytes_strings <- function(data, width, n, bad) {
   if (width == 0L) {
     return(rep("", n))
   }
   bytes <- matrix(data, nrow = width)
   lengths <- .cs_trimmed_lengths(bytes != as.raw(0L))
+  .cs_npy_check_nul(bytes != as.raw(0L), lengths, bad)
   vapply(seq_len(n), function(i) rawToChar(bytes[seq_len(lengths[[i]]), i]), character(1))
 }
 

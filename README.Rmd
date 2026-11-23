@@ -1,14 +1,14 @@
 ---
-output:
-  github_document:
-    toc: true
+output: github_document
 ---
 
 # cellspecR <picture class="cttir-readme-logo"><source class="cttir-logo-dark-source" media="(prefers-color-scheme: dark)" srcset="man/figures/logo-with-name-dark.png" /><img src="man/figures/logo-with-name.png" align="right" alt="cellspecR logo" width="120" height="139" /></picture>
 
 <!-- badges: start -->
-[![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-green.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
+[![R-CMD-check](https://github.com/CTTIR/cellspecR/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/CTTIR/cellspecR/actions/workflows/R-CMD-check.yaml)
+[![pkgdown](https://github.com/CTTIR/cellspecR/actions/workflows/pkgdown.yaml/badge.svg)](https://cttir.github.io/cellspecR/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-green.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24426370.svg)](https://doi.org/10.5281/zenodo.24426370)
 <!-- badges: end -->
 
@@ -72,7 +72,7 @@ identical(cs_cells(x), cs_cells(y))
 * Optional conversion to `SpatialExperiment` and AnnData, quality-control
   plots and a local Shiny review app.
 
-The package does not segment images, normalize signals, gate cells or perform
+The package does not segment images, normalise signals, gate cells or perform
 spatial statistics. It keeps the table contract and provenance at the boundary
 between those tools.
 
@@ -100,10 +100,10 @@ The bundled export in `inst/extdata/` is synthetic and contains no patient data.
 Reader fixtures record their generator, header grammar and SHA-256 in
 `tests/testthat/fixtures/README.md`. Examples do not access the network.
 
-## Contributing and license
+## Contributing and licence
 
 Contributions follow the [CTTIR contributing guide](https://github.com/CTTIR/.github/blob/main/CONTRIBUTING.md).
-The package is released under the MIT license.
+The package is released under the MIT licence.
 
 ## Use of LLM tools
 

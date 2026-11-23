@@ -221,11 +221,14 @@ cs_new <- function(cells,
 }
 
 # Identifiers from numeric columns: whole numbers without scientific notation.
+# `drop0trailing` keeps "1" as "1" when another identifier has decimals;
+# format() would otherwise pad every value to a common number of decimals.
 .cs_format_id <- function(x) {
   out <- rep(NA_character_, length(x))
   ok <- !is.na(x)
   if (is.numeric(x)) {
-    out[ok] <- format(x[ok], scientific = FALSE, trim = TRUE, digits = 15)
+    out[ok] <- format(x[ok], scientific = FALSE, trim = TRUE, digits = 15,
+                      drop0trailing = TRUE)
   }
   out
 }
@@ -503,6 +506,7 @@ cs_features <- function(x, kind = NULL, marker = NULL, compartment = NULL,
 cs_markers <- function(x) {
   .cs_check_cellspec(x)
   dict <- x$dictionary
-  m <- dict$marker[dict$kind == "intensity" & !is.na(dict$marker)]
+  # `%in%` keeps a missing `kind` (an invalid object) from yielding `NA`.
+  m <- dict$marker[dict$kind %in% "intensity" & !is.na(dict$marker)]
   unique(m)
 }

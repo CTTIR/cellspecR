@@ -123,17 +123,20 @@
     if (nrow(out) == 0L) {
       con <- gzfile(path, open = "wt", encoding = "UTF-8")
       on.exit(close(con), add = TRUE)
+      # Double embedded quotes as fwrite() does, so one reader rule applies.
       utils::write.table(out, con, sep = "\t", quote = TRUE,
-                         row.names = FALSE, na = "NA")
-    } else data.table::fwrite(
-      out,
-      file = path,
-      sep = "\t",
-      na = "NA",
-      quote = "auto",
-      compress = "gzip",
-      bom = FALSE
-    ),
+                         qmethod = "double", row.names = FALSE, na = "NA")
+    } else {
+      data.table::fwrite(
+        out,
+        file = path,
+        sep = "\t",
+        na = "NA",
+        quote = "auto",
+        compress = "gzip",
+        bom = FALSE
+      )
+    },
     error = function(e) {
       .cs_abort(
         c(
@@ -291,7 +294,7 @@
 #' All table columns, including extra metadata, must be plain character,
 #' double, integer or logical vectors without dimensions. Convert factors,
 #' dates and other classed vectors explicitly so their meaning is not silently
-#' lost during serialization; matrix and array columns are not supported.
+#' lost during serialisation; matrix and array columns are not supported.
 #'
 #' @param x A valid cellspec object.
 #' @param dir Destination directory. Its parent is created when needed.

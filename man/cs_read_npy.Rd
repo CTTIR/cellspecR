@@ -30,7 +30,14 @@ objects.}
 \code{cs_read_npy()} returns a vector for one-dimensional arrays, a
 matrix or array with the same shape otherwise, and a length-one vector
 for zero-dimensional arrays. \code{cs_read_npz()} returns a named list of
-these, in archive order. The writers return \code{path} invisibly.
+these, in archive order (or in the order of \code{arrays}). The writers
+return \code{path} invisibly.
+
+Errors carry the class \code{cellspec_error} and one of
+\code{cellspec_error_argument} (unusable \code{path}, \code{arrays} or \code{x}),
+\code{cellspec_error_io} (a missing input file, or a destination whose
+directory does not exist) and \code{cellspec_error_format} (a file that is
+not a supported array or archive).
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
@@ -53,7 +60,9 @@ that integer bit pattern for a missing value. Duplicate archive names fail.
 \details{
 Arrays keep their logical shape: element \verb{[i, j]} in R is element
 \verb{[i - 1, j - 1]} in NumPy, whatever the storage order. Trailing NUL
-characters of fixed-width strings are dropped, as NumPy does.
+characters of fixed-width strings are dropped, as NumPy does; a string
+with a NUL character before its end cannot be represented in R and is an
+error.
 
 \code{cs_write_npz()} stores the members uncompressed (as \code{numpy.savez()}
 does) and needs no external \code{zip} program. Character data are written as
