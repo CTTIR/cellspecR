@@ -7,6 +7,10 @@ doi: 10.5281/zenodo.24426370
 authors:
 - family-names: Heller
   given-names: R.
+- family-names: Chteinberg
+  given-names: Emil
+- family-names: Witte
+  given-names: Hanno
 repository-code: https://github.com/CTTIR/cellspecR
 url: https://cttir.github.io/cellspecR/
 license: MIT
