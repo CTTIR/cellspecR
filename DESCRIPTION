@@ -5,7 +5,7 @@ Authors@R:
     person("R.", "Heller",
            email = "raban.heller@uni-ulm.de",
            role = c("aut", "cre", "cph"),
-      comment = c(affiliation = "Ulm University; Technische Universität Berlin; Charité – Universitätsmedizin Berlin"))
+      comment = c(affiliation = "Ulm University"))
 Description: Defines 'cellspec', a versioned table format for segmented
     cells from multiplexed tissue images: cell identifiers, centroids in
     micrometres, per-marker measurements with an explicit compartment and
