@@ -31,9 +31,9 @@ resource_files:
 </div>
 <!-- cttir-vignette-logo: end -->
 
-This article records the development-machine performance measurements for
-cellspecR. It is a pkgdown article and is excluded from the CRAN vignette
-build because the benchmark data size is intentionally configurable.
+Performance measurements for cellspecR were obtained on the development
+machine. It is a pkgdown article and is excluded from the CRAN vignette build
+because the benchmark data size is intentionally configurable.
 
 ```{r, echo=FALSE, results='asis'}
 # The record lives in the repository, two levels above this article; the
