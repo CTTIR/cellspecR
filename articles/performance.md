@@ -3,10 +3,9 @@
 ![cellspecR logo](figures/logo.svg)![cellspecR
 logo](figures/logo-dark.svg)
 
-This article records the development-machine performance measurements
-for cellspecR. It is a pkgdown article and is excluded from the CRAN
-vignette build because the benchmark data size is intentionally
-configurable.
+Performance measurements for cellspecR were obtained on the development
+machine. It is a pkgdown article and is excluded from the CRAN vignette
+build because the benchmark data size is intentionally configurable.
 
 Generated with `CELLSPECR_BENCH_CELLS=500` (1000 cells; 17 markers) on
 Linux 7.0.0-29-generic.

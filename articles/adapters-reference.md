@@ -4,9 +4,9 @@
 logo](figures/logo-dark.svg)
 
 [`cs_formats()`](https://cttir.github.io/cellspecR/reference/cs_formats.md)
-is the machine-readable index of supported reader grammars. Each adapter
-preserves the source column name in `dictionary$source_name` and records
-its adapter and version in provenance.
+provides a machine-readable index of the supported reader grammars. Each
+adapter preserves the source column name in `dictionary$source_name` and
+records its adapter and version in provenance.
 
 ``` r
 
@@ -29,6 +29,7 @@ outer tile boxes; halo rows are counted and dropped. MCQuant and
 segmantR readers treat `centroid_col` as x and `centroid_row` as y, and
 require pixel calibration.
 
-When no grammar is decisive, `cs_read(format = "auto")` returns a
-classified ambiguity error and lists the candidates. This prevents a
-plausible but wrong column match from reaching downstream analysis.
+If the grammar cannot be determined unambiguously,
+`cs_read(format = "auto")` returns a classified ambiguity error and
+lists the candidates. This prevents a plausible but wrong column match
+from reaching downstream analysis.

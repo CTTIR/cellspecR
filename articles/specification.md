@@ -3,10 +3,10 @@
 ![cellspecR logo](figures/logo.svg)![cellspecR
 logo](figures/logo-dark.svg)
 
-This document is the normative description of `cellspec` 1.0.0, the
-table format for segmented cells from multiplexed tissue images. The key
-words **MUST**, **SHOULD** and **MAY** are used as in RFC 2119. Every
-table below is generated from the objects that the validator uses
+This document provides the normative specification of `cellspec` 1.0.0,
+the table format for segmented cells from multiplexed tissue images. The
+key words **MUST**, **SHOULD** and **MAY** are used as in RFC 2119.
+Every table below is generated from the objects that the validator uses
 ([`cs_vocabulary()`](https://cttir.github.io/cellspecR/reference/cs_vocabulary.md)),
 so the text and the checks cannot drift apart.
 

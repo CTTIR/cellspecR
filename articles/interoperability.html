@@ -114,9 +114,10 @@
 <p><img class="cttir-vignette-logo-light" src="figures/logo.svg" alt="cellspecR logo" width="120" height="139"><img class="cttir-vignette-logo-dark" src="figures/logo-dark.svg" alt="cellspecR logo" width="120" height="139"></p>
 </div>
 <!-- cttir-vignette-logo: end -->
-<p>The SpatialExperiment conversion keeps the selected signal as the
-main assay, all raw measurements as an alternative experiment, and
-stores the images, channels, provenance and policy in metadata.</p>
+<p>During conversion to SpatialExperiment, the selected signal is
+retained as the main assay and all raw measurements as an alternative
+experiment. The conversion stores the images, channels, provenance and
+policy in metadata.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"SpatialExperiment"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">spe</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cs_as_spe.html">cs_as_spe</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">policy</span><span class="op">)</span></span>
@@ -130,8 +131,8 @@ stores the images, channels, provenance and policy in metadata.</p>
 <span><span class="co">#&gt; 'DelayedArray::makeNindexFromArrayViewport' when loading 'SummarizedExperiment'</span></span>
 <span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
 <p>AnnData conversion is optional and requires <code>anndataR</code>.
-Its default in-memory implementation works in R without a Python
-runtime.</p>
+The default in-memory implementation runs in R and does not require a
+Python runtime.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"anndataR"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cs_as_anndata.html">cs_as_anndata</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">policy</span><span class="op">)</span></span>

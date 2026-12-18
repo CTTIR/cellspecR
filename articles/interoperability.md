@@ -3,9 +3,10 @@
 ![cellspecR logo](figures/logo.svg)![cellspecR
 logo](figures/logo-dark.svg)
 
-The SpatialExperiment conversion keeps the selected signal as the main
-assay, all raw measurements as an alternative experiment, and stores the
-images, channels, provenance and policy in metadata.
+During conversion to SpatialExperiment, the selected signal is retained
+as the main assay and all raw measurements as an alternative experiment.
+The conversion stores the images, channels, provenance and policy in
+metadata.
 
 ``` r
 
@@ -22,8 +23,9 @@ if (requireNamespace("SpatialExperiment", quietly = TRUE)) {
 #> [1] TRUE
 ```
 
-AnnData conversion is optional and requires `anndataR`. Its default
-in-memory implementation works in R without a Python runtime.
+AnnData conversion is optional and requires `anndataR`. The default
+in-memory implementation runs in R and does not require a Python
+runtime.
 
 ``` r
 

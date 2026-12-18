@@ -114,9 +114,9 @@
 <p><img class="cttir-vignette-logo-light" src="figures/logo.svg" alt="cellspecR logo" width="120" height="139"><img class="cttir-vignette-logo-dark" src="figures/logo-dark.svg" alt="cellspecR logo" width="120" height="139"></p>
 </div>
 <!-- cttir-vignette-logo: end -->
-<p><code>cellspecR</code> puts an explicit contract between segmentation
-and downstream analysis. The first object to inspect is the
-deterministic bundled example.</p>
+<p><code>cellspecR</code> defines an explicit contract between
+segmentation and subsequent analysis. First, inspect the deterministic
+example supplied with the package.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cs_example.html">cs_example</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">x</span></span>
@@ -208,8 +208,8 @@ marker plot shows the signal that the policy selects.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">x</span>, type <span class="op">=</span> <span class="st">"marker"</span>, marker <span class="op">=</span> <span class="st">"FOXP3"</span>, policy <span class="op">=</span> <span class="va">policy</span><span class="op">)</span></span></code></pre></div>
 <p><img src="cellspecR_files/figure-html/qc-marker-1.png" class="r-plt" alt="Violins of the selected FOXP3 signal, one panel per image." width="100%"></p>
-<p>Finally, write an integrity checked directory and verify it before
-handing the object to another analysis package.</p>
+<p>Finally, write the directory with its integrity checks and verify it
+before transferring the object to another analysis package.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">destination</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"cellspec-getting-started"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/cs_write.html">cs_write</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">destination</span>, overwrite <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>

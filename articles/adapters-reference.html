@@ -114,10 +114,10 @@
 <p><img class="cttir-vignette-logo-light" src="figures/logo.svg" alt="cellspecR logo" width="120" height="139"><img class="cttir-vignette-logo-dark" src="figures/logo-dark.svg" alt="cellspecR logo" width="120" height="139"></p>
 </div>
 <!-- cttir-vignette-logo: end -->
-<p><code><a href="../reference/cs_formats.html">cs_formats()</a></code> is the machine-readable index of supported
-reader grammars. Each adapter preserves the source column name in
-<code>dictionary$source_name</code> and records its adapter and version
-in provenance.</p>
+<p><code><a href="../reference/cs_formats.html">cs_formats()</a></code> provides a machine-readable index of the
+supported reader grammars. Each adapter preserves the source column name
+in <code>dictionary$source_name</code> and records its adapter and
+version in provenance.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="../reference/cs_formats.html">cs_formats</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <table style="width:100%;" class="table">
@@ -187,10 +187,10 @@ map.</td>
 pass over outer tile boxes; halo rows are counted and dropped. MCQuant
 and segmantR readers treat <code>centroid_col</code> as x and
 <code>centroid_row</code> as y, and require pixel calibration.</p>
-<p>When no grammar is decisive, <code>cs_read(format = "auto")</code>
-returns a classified ambiguity error and lists the candidates. This
-prevents a plausible but wrong column match from reaching downstream
-analysis.</p>
+<p>If the grammar cannot be determined unambiguously,
+<code>cs_read(format = "auto")</code> returns a classified ambiguity
+error and lists the candidates. This prevents a plausible but wrong
+column match from reaching downstream analysis.</p>
   </main>
 </div>
 

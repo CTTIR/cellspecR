@@ -3,9 +3,9 @@
 ![cellspecR logo](figures/logo.svg)![cellspecR
 logo](figures/logo-dark.svg)
 
-`cellspecR` puts an explicit contract between segmentation and
-downstream analysis. The first object to inspect is the deterministic
-bundled example.
+`cellspecR` defines an explicit contract between segmentation and
+subsequent analysis. First, inspect the deterministic example supplied
+with the package.
 
 ``` r
 
@@ -124,8 +124,8 @@ plot(x, type = "marker", marker = "FOXP3", policy = policy)
 ![Violins of the selected FOXP3 signal, one panel per
 image.](cellspecR_files/figure-html/qc-marker-1.png)
 
-Finally, write an integrity checked directory and verify it before
-handing the object to another analysis package.
+Finally, write the directory with its integrity checks and verify it
+before transferring the object to another analysis package.
 
 ``` r
 

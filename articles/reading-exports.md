@@ -3,8 +3,8 @@
 ![cellspecR logo](figures/logo.svg)![cellspecR
 logo](figures/logo-dark.svg)
 
-Readers are selected explicitly when a project contains more than one
-possible grammar. The bundled synthetic export uses QuPath-style
+If more than one grammar is possible within a project, the reader is
+selected explicitly. The bundled synthetic export uses QuPath-style
 headers.
 
 ``` r
@@ -73,5 +73,5 @@ map
 #> [1] "cs_column_map" "list"
 ```
 
-Pixel coordinates always need a calibration. A missing or inconsistent
-unit is an error rather than a guess.
+Pixel coordinates always require calibration. A missing or inconsistent
+unit results in an error. Units are never inferred.

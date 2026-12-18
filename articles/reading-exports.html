@@ -114,8 +114,8 @@
 <p><img class="cttir-vignette-logo-light" src="figures/logo.svg" alt="cellspecR logo" width="120" height="139"><img class="cttir-vignette-logo-dark" src="figures/logo-dark.svg" alt="cellspecR logo" width="120" height="139"></p>
 </div>
 <!-- cttir-vignette-logo: end -->
-<p>Readers are selected explicitly when a project contains more than one
-possible grammar. The bundled synthetic export uses QuPath-style
+<p>If more than one grammar is possible within a project, the reader is
+selected explicitly. The bundled synthetic export uses QuPath-style
 headers.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"qupath-0.7.0-instanseg.tsv"</span>, package <span class="op">=</span> <span class="st">"cellspecR"</span><span class="op">)</span></span>
@@ -176,8 +176,8 @@ measurements in the dictionary at the boundary.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; attr(,"class")</span></span>
 <span><span class="co">#&gt; [1] "cs_column_map" "list"</span></span></code></pre></div>
-<p>Pixel coordinates always need a calibration. A missing or
-inconsistent unit is an error rather than a guess.</p>
+<p>Pixel coordinates always require calibration. A missing or
+inconsistent unit results in an error. Units are never inferred.</p>
   </main>
 </div>
 
