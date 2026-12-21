@@ -7,8 +7,8 @@ test_that("is_cellspec() recognises the class only", {
 # The provenance line names the installed package version; keep the snapshot
 # independent of it so that a version bump does not invalidate the output.
 scrub_version <- function(lines) {
-  gsub(as.character(utils::packageVersion("cellspecR")), "<version>", lines,
-       fixed = TRUE)
+  gsub(paste0("cellspecR simulator ", utils::packageVersion("cellspecR")),
+       "cellspecR simulator <version>", lines, fixed = TRUE)
 }
 
 test_that("print() output is stable and fits in 80 columns", {
