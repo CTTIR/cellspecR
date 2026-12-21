@@ -1,6 +1,6 @@
 ## Submission
 
-This is a new submission (cellspecR 1.2.0).
+This is a new submission (cellspecR 1.0.0).
 
 ## Test environments
 

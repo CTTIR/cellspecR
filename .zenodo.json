@@ -1,11 +1,22 @@
 {
   "upload_type": "software",
   "title": "cellspecR: Read, Validate and Store Multiplexed Imaging Cell Tables",
-  "version": "1.2.0",
+  "version": "1.0.0",
   "creators": [
     {
       "name": "Heller, R.",
-      "affiliation": "Ulm University"
+      "affiliation": "Ulm University",
+      "orcid": "0000-0001-8006-9742"
+    },
+    {
+      "name": "Chteinberg, Emil",
+      "affiliation": "Ulm University",
+      "orcid": "0000-0002-9231-9291"
+    },
+    {
+      "name": "Witte, Hanno",
+      "affiliation": "Ulm University",
+      "orcid": "0000-0001-5767-7125"
     }
   ],
   "license": "mit",

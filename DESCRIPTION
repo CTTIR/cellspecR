@@ -1,11 +1,21 @@
 Package: cellspecR
 Title: Read, Validate and Store Multiplexed Imaging Cell Tables
-Version: 1.2.0
-Authors@R:
+Version: 1.0.0
+Authors@R: c(
     person("R.", "Heller",
            email = "raban.heller@uni-ulm.de",
            role = c("aut", "cre", "cph"),
-      comment = c(affiliation = "Ulm University"))
+           comment = c(ORCID = "0000-0001-8006-9742",
+                       affiliation = "Ulm University")),
+    person("Emil", "Chteinberg",
+           role = "aut",
+           comment = c(ORCID = "0000-0002-9231-9291",
+                       affiliation = "Ulm University")),
+    person("Hanno", "Witte",
+           role = "aut",
+           comment = c(ORCID = "0000-0001-5767-7125",
+                       affiliation = "Ulm University"))
+  )
 Description: Defines 'cellspec', a versioned table format for segmented
     cells from multiplexed tissue images: cell identifiers, centroids in
     micrometres, per-marker measurements with an explicit compartment and

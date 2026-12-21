@@ -16,7 +16,7 @@ output: github_document
 multiplexed tissue images. It reads tool exports, validates structure and
 semantics, and writes an integrity checked directory for downstream analysis.
 
-> **Status: 1.2.0.** Integrity corrections are listed in `NEWS.md`.
+> **Status: 1.0.0.** Integrity corrections are listed in `NEWS.md`.
 > The `cellspec` 1.0 specification and the package API are stable.
 > Readers that `cs_formats()` marks as experimental may still change with
 > the export formats of their tools. cellspecR is not yet on CRAN.
@@ -99,6 +99,27 @@ writers externally because this is not a file-locking protocol.
 The bundled export in `inst/extdata/` is synthetic and contains no patient data.
 Reader fixtures record their generator, header grammar and SHA-256 in
 `tests/testthat/fixtures/README.md`. Examples do not access the network.
+
+## Citation
+
+If cellspecR contributes to work you publish, please cite it:
+
+> R. Heller, E. Chteinberg, H. Witte (2026). cellspecR: Read, Validate and
+> Store Multiplexed Imaging Cell Tables. R package version 1.0.0.
+> <https://doi.org/10.5281/zenodo.24426370>
+
+The Zenodo DOI of the software is `10.5281/zenodo.24426370`.
+`citation("cellspecR")` returns the entry for the installed version, and
+`CITATION.cff` holds the same metadata for GitHub and reference managers.
+
+## Authors
+
+* R. Heller (maintainer), Ulm University,
+  ORCID [0000-0001-8006-9742](https://orcid.org/0000-0001-8006-9742)
+* Emil Chteinberg, Ulm University,
+  ORCID [0000-0002-9231-9291](https://orcid.org/0000-0002-9231-9291)
+* Hanno Witte, Ulm University,
+  ORCID [0000-0001-5767-7125](https://orcid.org/0000-0001-5767-7125)
 
 ## Contributing and licence
 

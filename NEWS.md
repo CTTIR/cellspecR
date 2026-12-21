@@ -1,4 +1,10 @@
-# cellspecR 1.2.0
+# cellspecR 1.0.0
+
+This is the first CRAN and Zenodo release; it consolidates the development
+versions 1.0.0 to 1.2.0 listed below, which were published on GitHub and
+r-universe only.
+
+## Development version 1.2.0
 
 * `cs_read_npy()` and `cs_read_npz()` refuse a fixed-width string with a NUL
   character before its end as `cellspec_error_format`. Before, R stopped with
@@ -134,7 +140,7 @@
 * The README and the help page of `cs_write()` use British spelling
   ("licence", "normalise", "serialisation"), in line with `Language: en-GB`.
 
-# cellspecR 1.1.0
+## Development version 1.1.0
 
 * Functions released in 1.0.0 are no longer marked experimental; like the
   package, they are stable. The NumPy readers and writers added in this
@@ -229,45 +235,45 @@
   `cs_read_cellspec()` cannot fully check, so it would warn on the `tsv.gz`
   files written by `cs_write()`.
 
-# cellspecR 1.0.0
+## Development version 1.0.0
 
 First public release, on GitHub.
 
-## Specification
+### Specification
 
 * Added the cellspec 1.0 table contract, JSON Schema and vocabulary tables for
   segmented cells from multiplexed tissue images.
 
-## Readers
+### Readers
 
 * Added readers for QuPath, tiled QuPath, MCQuant, segmantR, inForm and mapped
   generic CSV/TSV tables, with format detection and provenance records.
 
-## Validation
+### Validation
 
 * Added structural and semantic validation, actionable reports, feature
   support summaries and deterministic synthetic examples.
 
-## Canonical format
+### Canonical format
 
 * Added Parquet storage with an exact text fallback, JSON sidecars, SHA-256
   manifests, completion markers and atomic staging.
 
-## Signals
+### Signals
 
 * Added explicit signal policies, marker maps and selected signal matrices with
   JSON and CSV persistence.
 
-## Interoperability
+### Interoperability
 
 * Added guarded conversion to and from SpatialExperiment and AnnData objects.
 
-## Methods
+### Methods
 
 * Added tile binding and merge helpers, cellspec subsetting and coercion, and
   quality-control map, marker, support, area and overview plots.
 
-## Interactive front-end
+### Interactive front-end
 
 * Added a local Shiny review app for reading exports, inspecting validation and
   downloading review tables.

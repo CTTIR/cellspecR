@@ -10,10 +10,13 @@ if (is.null(vers) || is.na(vers)) vers <- "unknown"
 bibentry(
   bibtype = "Manual",
   title = "cellspecR: Read, Validate and Store Multiplexed Imaging Cell Tables",
-  author = person(
-    "R.", "Heller"
+  author = c(
+    person("R.", "Heller", comment = c(ORCID = "0000-0001-8006-9742")),
+    person("Emil", "Chteinberg", comment = c(ORCID = "0000-0002-9231-9291")),
+    person("Hanno", "Witte", comment = c(ORCID = "0000-0001-5767-7125"))
   ),
   year = "2026",
   note = sprintf("R package version %s", vers),
+  doi = "10.5281/zenodo.24426370",
   url = "https://github.com/CTTIR/cellspecR"
 )
