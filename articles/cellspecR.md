@@ -17,7 +17,7 @@ x
 #>   markers   4: DAPI, CD3e, Pan-Cytokeratin, FOXP3
 #>   pixel     0.5 um/px
 #>   adjacency none
-#>   source    simulate 1.0.0 (cellspecR simulator 1.2.0)
+#>   source    simulate 1.0.0 (cellspecR simulator 1.0.0)
 summary(x)
 #> <cellspec summary> 2 images, 80 cells
 #>  image_id sample_id n_cells n_markers n_features pixel_size  x_min  x_max
@@ -138,12 +138,12 @@ cs_verify(destination)
 #> 1                      DONE
 #>                                                                       expected
 #> cells.parquet 67ca57b984c08b81087d62183e3602dac68637447b40f3a7bf0697bc98557994
-#> cellspec.json 93f725e4846bc2a1c87b068803e6064dbd6587bed5667ef4c34df5c0ac49b03c
-#> 1             b9e0db9c65c1f61c1ad048f5da6bf8e54b46afe1410747d6007d751930474689
+#> cellspec.json 990e5555e66725fefc2bd165df7022ed3aa217ed2a47df2b57e654a33986cdb9
+#> 1             a6fe4004b01506e040b1f276afdac06d70416451a31a9fbf598536be3509f9de
 #>                                                                       observed
 #> cells.parquet 67ca57b984c08b81087d62183e3602dac68637447b40f3a7bf0697bc98557994
-#> cellspec.json 93f725e4846bc2a1c87b068803e6064dbd6587bed5667ef4c34df5c0ac49b03c
-#> 1             b9e0db9c65c1f61c1ad048f5da6bf8e54b46afe1410747d6007d751930474689
+#> cellspec.json 990e5555e66725fefc2bd165df7022ed3aa217ed2a47df2b57e654a33986cdb9
+#> 1             a6fe4004b01506e040b1f276afdac06d70416451a31a9fbf598536be3509f9de
 #>                 ok
 #> cells.parquet TRUE
 #> cellspec.json TRUE

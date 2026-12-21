@@ -1,14 +1,11 @@
 # cellspecR ![cellspecR logo](reference/figures/logo-with-name.png)
 
-Zenodo DOI reserved for the release: `10.5281/zenodo.24426370` (not yet
-published).
-
 `cellspecR` defines the `cellspec` 1.0 table contract for segmented
 cells from multiplexed tissue images. It reads tool exports, validates
 structure and semantics, and writes an integrity checked directory for
 downstream analysis.
 
-> **Status: 1.2.0.** Integrity corrections are listed in `NEWS.md`. The
+> **Status: 1.0.0.** Integrity corrections are listed in `NEWS.md`. The
 > `cellspec` 1.0 specification and the package API are stable. Readers
 > that
 > [`cs_formats()`](https://cttir.github.io/cellspecR/reference/cs_formats.md)
@@ -35,7 +32,7 @@ print(x)
 #>   markers   4: DAPI, CD3e, Pan-Cytokeratin, FOXP3
 #>   pixel     0.5 um/px
 #>   adjacency none
-#>   source    simulate 1.0.0 (cellspecR simulator 1.2.0)
+#>   source    simulate 1.0.0 (cellspecR simulator 1.0.0)
 cs_validate(x)
 #> <cellspec validation> 45 checks: 0 fail, 0 warn, 0 skip, 45 pass
 #> pass 45 other checks
@@ -58,12 +55,12 @@ cs_verify(destination)
 #> 1                      DONE
 #>                                                                       expected
 #> cells.parquet 67ca57b984c08b81087d62183e3602dac68637447b40f3a7bf0697bc98557994
-#> cellspec.json 93f725e4846bc2a1c87b068803e6064dbd6587bed5667ef4c34df5c0ac49b03c
-#> 1             b9e0db9c65c1f61c1ad048f5da6bf8e54b46afe1410747d6007d751930474689
+#> cellspec.json 990e5555e66725fefc2bd165df7022ed3aa217ed2a47df2b57e654a33986cdb9
+#> 1             a6fe4004b01506e040b1f276afdac06d70416451a31a9fbf598536be3509f9de
 #>                                                                       observed
 #> cells.parquet 67ca57b984c08b81087d62183e3602dac68637447b40f3a7bf0697bc98557994
-#> cellspec.json 93f725e4846bc2a1c87b068803e6064dbd6587bed5667ef4c34df5c0ac49b03c
-#> 1             b9e0db9c65c1f61c1ad048f5da6bf8e54b46afe1410747d6007d751930474689
+#> cellspec.json 990e5555e66725fefc2bd165df7022ed3aa217ed2a47df2b57e654a33986cdb9
+#> 1             a6fe4004b01506e040b1f276afdac06d70416451a31a9fbf598536be3509f9de
 #>                 ok
 #> cells.parquet TRUE
 #> cellspec.json TRUE
@@ -128,6 +125,28 @@ The bundled export in `inst/extdata/` is synthetic and contains no
 patient data. Reader fixtures record their generator, header grammar and
 SHA-256 in `tests/testthat/fixtures/README.md`. Examples do not access
 the network.
+
+## Citation
+
+If cellspecR contributes to work you publish, please cite it:
+
+> R. Heller, E. Chteinberg, H. Witte (2026). cellspecR: Read, Validate
+> and Store Multiplexed Imaging Cell Tables. R package version 1.0.0.
+> <https://doi.org/10.5281/zenodo.24426370>
+
+The Zenodo DOI of the software is `10.5281/zenodo.24426370`.
+`citation("cellspecR")` returns the entry for the installed version, and
+`CITATION.cff` holds the same metadata for GitHub and reference
+managers.
+
+## Authors
+
+- R. Heller (maintainer), Ulm University, ORCID
+  [0000-0001-8006-9742](https://orcid.org/0000-0001-8006-9742)
+- Emil Chteinberg, Ulm University, ORCID
+  [0000-0002-9231-9291](https://orcid.org/0000-0002-9231-9291)
+- Hanno Witte, Ulm University, ORCID
+  [0000-0001-5767-7125](https://orcid.org/0000-0001-5767-7125)
 
 ## Contributing and licence
 

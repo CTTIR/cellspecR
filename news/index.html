@@ -15,7 +15,7 @@
     <!-- Standard logo aliases contain the named v5 light and dark hexes. -->
     <a class="navbar-brand me-2" href="../index.html"><img src="../logo.svg" alt="" class="themakr-navbar-logo" data-cttir-dark-src="../reference/figures/logo-dark.svg">cellspecR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,7 +57,10 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.2.0" id="cellspecr-120">cellspecR 1.2.0<a class="anchor" aria-label="anchor" href="#cellspecr-120"></a></h2>
+<h2 class="pkg-version" data-toc-text="1.0.0" id="cellspecr-100">cellspecR 1.0.0<a class="anchor" aria-label="anchor" href="#cellspecr-100"></a></h2>
+<p>This is the first CRAN and Zenodo release; it consolidates the development versions 1.0.0 to 1.2.0 listed below, which were published on GitHub and r-universe only.</p>
+<div class="section level3">
+<h3 id="development-version-1-0-0">Development version 1.2.0<a class="anchor" aria-label="anchor" href="#development-version-1-0-0"></a></h3>
 <ul><li>
 <code><a href="../reference/cs_read_npy.html">cs_read_npy()</a></code> and <code><a href="../reference/cs_read_npy.html">cs_read_npz()</a></code> refuse a fixed-width string with a NUL character before its end as <code>cellspec_error_format</code>. Before, R stopped with the error <code>embedded nul in string</code> for ASCII strings. For Unicode strings with non-ASCII characters the NUL was dropped silently and the remaining characters were returned (<code>"\0ä"</code> was read as <code>"ä"</code>); such a file is now refused, which is a change in behaviour.</li>
 <li>
@@ -102,8 +105,8 @@
 <li>Prepare the first CRAN submission: print snapshots no longer embed the package version, and the version is aligned across <code>DESCRIPTION</code>, <code>CITATION.cff</code>, <code>.zenodo.json</code> and the README.</li>
 <li>The README and the help page of <code><a href="../reference/cs_write.html">cs_write()</a></code> use British spelling (“licence”, “normalise”, “serialisation”), in line with <code>Language: en-GB</code>.</li>
 </ul></div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.1.0" id="cellspecr-110">cellspecR 1.1.0<a class="anchor" aria-label="anchor" href="#cellspecr-110"></a></h2>
+<div class="section level3">
+<h3 id="development-version-1-0-0-1">Development version 1.1.0<a class="anchor" aria-label="anchor" href="#development-version-1-0-0-1"></a></h3>
 <ul><li><p>Functions released in 1.0.0 are no longer marked experimental; like the package, they are stable. The NumPy readers and writers added in this version are experimental.</p></li>
 <li><p>The MCQuant, segmantR and inForm readers derive image and sample identifiers of an RDS table from its file name, as for delimited files; before, they came from a temporary copy and differed between reads.</p></li>
 <li><p>Standardize the named v5 package logo across README, documentation pages and available application headers, with matching light and dark artwork.</p></li>
@@ -127,48 +130,49 @@
 <li><p>Gzip-compressed tables and canonical <code>tsv.gz</code> files are decompressed in R on every platform instead of through an external <code>gzip</code> program. The result is checked against the gzip trailer (CRC-32 and length), so a truncated or corrupt file raises a <code>cellspec_error_format</code> instead of loading only part of its rows. A file whose tail was zero-filled back to its original size counts as truncated. BGZF files (<code>bgzip</code>) are checked block by block, may hold nothing but BGZF blocks and must end with the BGZF end-of-file block; other files made of several gzip members, which cannot be checked completely, are read with a <code>cellspec_warning_integrity</code> warning.</p></li>
 <li><p>cellspecR now requires data.table 1.17.0 or later. Earlier versions write <code>fwrite(compress = "gzip")</code> output as several gzip members, which <code><a href="../reference/cs_read_cellspec.html">cs_read_cellspec()</a></code> cannot fully check, so it would warn on the <code>tsv.gz</code> files written by <code><a href="../reference/cs_write.html">cs_write()</a></code>.</p></li>
 </ul></div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.0.0" id="cellspecr-100">cellspecR 1.0.0<a class="anchor" aria-label="anchor" href="#cellspecr-100"></a></h2>
-<p>First public release, on GitHub.</p>
 <div class="section level3">
-<h3 id="specification-1-0-0">Specification<a class="anchor" aria-label="anchor" href="#specification-1-0-0"></a></h3>
+<h3 id="development-version-1-0-0-2">Development version 1.0.0<a class="anchor" aria-label="anchor" href="#development-version-1-0-0-2"></a></h3>
+<p>First public release, on GitHub.</p>
+<div class="section level4">
+<h4 id="specification-1-0-0">Specification<a class="anchor" aria-label="anchor" href="#specification-1-0-0"></a></h4>
 <ul><li>Added the cellspec 1.0 table contract, JSON Schema and vocabulary tables for segmented cells from multiplexed tissue images.</li>
 </ul></div>
-<div class="section level3">
-<h3 id="readers-1-0-0">Readers<a class="anchor" aria-label="anchor" href="#readers-1-0-0"></a></h3>
+<div class="section level4">
+<h4 id="readers-1-0-0">Readers<a class="anchor" aria-label="anchor" href="#readers-1-0-0"></a></h4>
 <ul><li>Added readers for QuPath, tiled QuPath, MCQuant, segmantR, inForm and mapped generic CSV/TSV tables, with format detection and provenance records.</li>
 </ul></div>
-<div class="section level3">
-<h3 id="validation-1-0-0">Validation<a class="anchor" aria-label="anchor" href="#validation-1-0-0"></a></h3>
+<div class="section level4">
+<h4 id="validation-1-0-0">Validation<a class="anchor" aria-label="anchor" href="#validation-1-0-0"></a></h4>
 <ul><li>Added structural and semantic validation, actionable reports, feature support summaries and deterministic synthetic examples.</li>
 </ul></div>
-<div class="section level3">
-<h3 id="canonical-format-1-0-0">Canonical format<a class="anchor" aria-label="anchor" href="#canonical-format-1-0-0"></a></h3>
+<div class="section level4">
+<h4 id="canonical-format-1-0-0">Canonical format<a class="anchor" aria-label="anchor" href="#canonical-format-1-0-0"></a></h4>
 <ul><li>Added Parquet storage with an exact text fallback, JSON sidecars, SHA-256 manifests, completion markers and atomic staging.</li>
 </ul></div>
-<div class="section level3">
-<h3 id="signals-1-0-0">Signals<a class="anchor" aria-label="anchor" href="#signals-1-0-0"></a></h3>
+<div class="section level4">
+<h4 id="signals-1-0-0">Signals<a class="anchor" aria-label="anchor" href="#signals-1-0-0"></a></h4>
 <ul><li>Added explicit signal policies, marker maps and selected signal matrices with JSON and CSV persistence.</li>
 </ul></div>
-<div class="section level3">
-<h3 id="interoperability-1-0-0">Interoperability<a class="anchor" aria-label="anchor" href="#interoperability-1-0-0"></a></h3>
+<div class="section level4">
+<h4 id="interoperability-1-0-0">Interoperability<a class="anchor" aria-label="anchor" href="#interoperability-1-0-0"></a></h4>
 <ul><li>Added guarded conversion to and from SpatialExperiment and AnnData objects.</li>
 </ul></div>
-<div class="section level3">
-<h3 id="methods-1-0-0">Methods<a class="anchor" aria-label="anchor" href="#methods-1-0-0"></a></h3>
+<div class="section level4">
+<h4 id="methods-1-0-0">Methods<a class="anchor" aria-label="anchor" href="#methods-1-0-0"></a></h4>
 <ul><li>Added tile binding and merge helpers, cellspec subsetting and coercion, and quality-control map, marker, support, area and overview plots.</li>
 </ul></div>
-<div class="section level3">
-<h3 id="interactive-front-end-1-0-0">Interactive front-end<a class="anchor" aria-label="anchor" href="#interactive-front-end-1-0-0"></a></h3>
+<div class="section level4">
+<h4 id="interactive-front-end-1-0-0">Interactive front-end<a class="anchor" aria-label="anchor" href="#interactive-front-end-1-0-0"></a></h4>
 <ul><li>Added a local Shiny review app for reading exports, inspecting validation and downloading review tables.</li>
 </ul></div>
+</div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by R. Heller.</p>
+  <p>Developed by R. Heller, Emil Chteinberg, Hanno Witte.</p>
 </div>
 
 <div class="pkgdown-footer-center themakr-footer-suite">
