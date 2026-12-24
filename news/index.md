@@ -1,5 +1,10 @@
 # Changelog
 
+## cellspecR (development version)
+
+- The compartment vocabulary now explains that features of kind `other`
+  may retain a known compartment or omit it. Validation is unchanged.
+
 ## cellspecR 1.0.0
 
 This is the first CRAN and Zenodo release; it consolidates the

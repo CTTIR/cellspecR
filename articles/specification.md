@@ -99,7 +99,7 @@ Rules:
 | `feature_id` | character | MUST | Unique key; equals the measurement column name. |
 | `kind` | character | MUST | `intensity`, `shape` or `other`. |
 | `marker` | character | MUST | Marker name for intensity features, otherwise `NA`. |
-| `compartment` | character | MUST | Compartment for intensity and shape features, otherwise `NA`. |
+| `compartment` | character | MUST | A known compartment. Only `other` features may use `NA`. |
 | `statistic` | character | MUST | Statistic from the vocabulary (free text for `other`). |
 | `unit` | character | MUST | Unit from the vocabulary. |
 | `source_name` | character | MUST | The exact original column header. |
