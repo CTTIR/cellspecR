@@ -37,6 +37,29 @@ test_that("cs_vocabulary() defaults to columns and rejects unknown tables", {
   expect_error(cs_vocabulary("nope"))
 })
 
+test_that("other features may retain a known compartment or omit it", {
+  cols <- cs_vocabulary("columns")
+  row <- cols$component == "dictionary" & cols$column == "compartment"
+  expect_match(cols$description[row], "Only `other` features may use `NA`", fixed = TRUE)
+
+  x <- cs_example()
+  dict <- cs_dictionary(x)[1L, , drop = FALSE]
+  dict$kind <- "other"
+  dict$marker <- NA_character_
+  dict$statistic <- "weighted_mean"
+  dict$feature_id <- "other:weighted_mean"
+  values <- cs_measurements(x)[, 1L, drop = FALSE]
+  colnames(values) <- dict$feature_id
+  build <- function(compartment) {
+    dict$compartment <- compartment
+    cs_new(cs_cells(x), values, dict, images = cs_images(x))
+  }
+  for (compartment in c("nucleus", NA_character_)) {
+    expect_identical(cs_dictionary(build(compartment))$compartment, compartment)
+  }
+  expect_error(build("unknown-compartment"), "dictionary_other")
+})
+
 test_that("the validation catalogue has unique names and known levels", {
   checks <- cellspecR:::.cs_checks()
   expect_false(anyDuplicated(checks$check) > 0L)

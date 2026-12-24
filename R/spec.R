@@ -28,7 +28,7 @@
     c("dictionary", "feature_id", "character", "MUST", "Unique key; equals the measurement column name."),
     c("dictionary", "kind", "character", "MUST", "`intensity`, `shape` or `other`."),
     c("dictionary", "marker", "character", "MUST", "Marker name for intensity features, otherwise `NA`."),
-    c("dictionary", "compartment", "character", "MUST", "Compartment for intensity and shape features, otherwise `NA`."),
+    c("dictionary", "compartment", "character", "MUST", "A known compartment. Only `other` features may use `NA`."),
     c("dictionary", "statistic", "character", "MUST", "Statistic from the vocabulary (free text for `other`)."),
     c("dictionary", "unit", "character", "MUST", "Unit from the vocabulary."),
     c("dictionary", "source_name", "character", "MUST", "The exact original column header."),
